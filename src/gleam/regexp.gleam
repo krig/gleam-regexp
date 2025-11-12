@@ -31,8 +31,29 @@ pub type CompileError {
   )
 }
 
+/// Regular expression options
 pub type Options {
-  Options(case_insensitive: Bool, multi_line: Bool)
+  Options(
+    /// Case insensitivity for matches
+    case_insensitive: Bool,
+    /// Match across lines
+    multi_line: Bool,
+  )
+}
+
+/// Create an Options record with default options set.
+pub fn configure() -> Options {
+  Options(case_insensitive: False, multi_line: False)
+}
+
+/// Set case insensitivity in the Options record.
+pub fn case_insensitive(options: Options, enable case_insensitive: Bool) -> Options {
+  Options(..options, case_insensitive: case_insensitive)
+}
+
+/// Enable or disable multi-line support in the Options record.
+pub fn multi_line(options: Options, enable multi_line: Bool) -> Options {
+  Options(..options, multi_line: multi_line)
 }
 
 /// Creates a `Regexp` with some additional options.
@@ -40,14 +61,14 @@ pub type Options {
 /// ## Examples
 ///
 /// ```gleam
-/// let options = Options(case_insensitive: False, multi_line: True)
+/// let options = configure() |> multi_line(True)
 /// let assert Ok(re) = compile("^[0-9]", with: options)
 /// check(re, "abc\n123")
 /// // -> True
 /// ```
 ///
 /// ```gleam
-/// let options = Options(case_insensitive: True, multi_line: False)
+/// let options = configure() |> case_insensitive(True)
 /// let assert Ok(re) = compile("[A-Z]", with: options)
 /// check(re, "abc123")
 /// // -> True
@@ -91,7 +112,7 @@ fn do_compile(
 /// ```
 ///
 pub fn from_string(pattern: String) -> Result(Regexp, CompileError) {
-  compile(pattern, Options(case_insensitive: False, multi_line: False))
+  compile(pattern, configure())
 }
 
 /// Returns a boolean indicating whether there was a match or not.

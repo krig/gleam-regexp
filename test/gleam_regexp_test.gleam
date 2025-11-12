@@ -1,5 +1,5 @@
 import gleam/option.{None, Some}
-import gleam/regexp.{type Match, Match, Options}
+import gleam/regexp.{type Match, Match}
 import gleeunit
 import gleeunit/should
 
@@ -20,13 +20,13 @@ pub fn from_string_test() {
 }
 
 pub fn compile_test() {
-  let options = Options(case_insensitive: True, multi_line: False)
+  let options = regexp.configure() |> regexp.case_insensitive(True)
   let assert Ok(re) = regexp.compile("[A-B]", options)
 
   regexp.check(re, "abc123")
   |> should.be_true
 
-  let options = Options(case_insensitive: False, multi_line: True)
+  let options = regexp.configure() |> regexp.multi_line(True)
   let assert Ok(re) = regexp.compile("^[0-9]", options)
 
   regexp.check(re, "abc\n123")
